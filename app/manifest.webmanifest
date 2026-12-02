@@ -28,5 +28,9 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./"
+  "id": "./",
+  "categories": [
+    "finance",
+    "productivity"
+  ]
 }

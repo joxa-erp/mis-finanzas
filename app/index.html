@@ -127,7 +127,7 @@
       try { localStorage.setItem('mf.respuesta', location.hash.slice(1)); } catch (e) { /* sin almacenamiento */ }
       history.replaceState(null, '', location.pathname + location.search);
     }
-    var APP_URL = 'app.html?v=85ee5ff3c2';
+    var APP_URL = 'app.html?v=20066afba1';
 
     var marco = document.getElementById('app');
     var carga = document.getElementById('carga');
@@ -166,6 +166,8 @@
     boton.addEventListener('click', abrir);
     window.addEventListener('online', function () { if (!boton.hidden) abrir(); });
     abrir();
+    // Copia de la app para abrir sin conexión.
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   </script>
 </body>
 </html>

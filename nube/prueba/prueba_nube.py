@@ -83,6 +83,8 @@ with sync_playwright() as p:
     expect(fr.locator('#entrar-titulo')).to_have_text('Entrá con tu cuenta de Google')
     expect(fr.locator('#entrar-btn')).to_contain_text('Entrar con Google')
     chequear(not fr.locator('#clave').is_visible(), 'no pide clave: pide entrar con Google')
+    expect(fr.locator('#nube-legal')).to_contain_text('política de privacidad')
+    chequear(fr.locator('#nube-legal a[href="privacidad.html"]').count() == 1 and fr.locator('#nube-legal a[href="terminos.html"]').count() == 1, 'enlaza términos y privacidad al entrar')
     pg.wait_for_selector('#carga.listo')
     pg.screenshot(path=str(CAP / '01-entrar.png'))
 
@@ -245,8 +247,21 @@ with sync_playwright() as p:
     chequear(abs(fr2.evaluate('C.saldos.get("Banco")') - (150000 - 297000)) < .01, 'con los mismos saldos')
     chequear(fr2.evaluate('D.avisos.activos'), 'y los avisos ya figuran activos')
 
+    # 15b. Sin conexión: la app abre igual (copia del service worker) y avisa
+    pg2.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== null", timeout=10000)
+    ctx2.set_offline(True)
+    pg2.reload()
+    fr2 = app(pg2)
+    fr2.wait_for_selector('#error:not([hidden]), #v-resumen:not([hidden])', timeout=15000)
+    chequear(pg2.locator('#carga').count() == 1, 'sin conexión, el envoltorio abre desde la copia guardada')
+    chequear(fr2.locator('#error').is_visible() or fr2.locator('#v-resumen').is_visible(), 'y la app abre (sin red real avisaría que no puede leer la planilla)')
+    ctx2.set_offline(False)
+    pg2.reload(); fr2 = esperar_resumen(pg2)
+    errores2[:] = [e for e in errores2 if 'ERR_INTERNET_DISCONNECTED' not in e and 'Failed to fetch' not in e and 'status of 503' not in e]
+
     # 15. Salir
     fr2.click('#tab-config'); quieto(fr2)
+    chequear(fr2.locator('a.item[href="privacidad.html"]').count() == 1, 'Ajustes enlaza privacidad y términos')
     fr2.click('#cfg-salir')
     fr2.wait_for_selector('#v-entrar:not([hidden])')
     chequear(pg2.evaluate("localStorage.getItem('mf.auth')") is None, 'salir borra el permiso de este celular')

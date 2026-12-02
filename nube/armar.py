@@ -54,6 +54,10 @@ s = reemplazar(s, '<li><button class="item" type="button" id="cfg-clave">',
                '<li><div class="item"><span class="t" id="cfg-cuenta">Cuenta de Google</span>'
                '<span class="m">Tus datos están en una planilla de tu Google Drive. Nadie más los ve.</span><span class="der"></span></div></li>\n'
                '          <li hidden><button class="item" type="button" id="cfg-clave">')
+s = reemplazar(s, '<li><a class="item" id="cfg-planilla"',
+               '<li><a class="item" href="privacidad.html" target="_top"><span class="t">Privacidad y términos</span>'
+               '<span class="m">Qué datos usa la app y dónde quedan.</span><span class="der flecha">›</span></a></li>\n'
+               '          <li><a class="item" id="cfg-planilla"')
 s = reemplazar(s, '<span class="t">Salir en este celular</span><span class="m">La próxima vez te pide la clave.</span>',
                '<span class="t">Salir de tu cuenta en este celular</span><span class="m">La próxima vez te pide entrar con Google.</span>')
 s = reemplazar(s, "'Saliste. Para volver a entrar, poné la clave.'", "'Saliste. Para volver a entrar, tocá Entrar con Google.'")
@@ -99,6 +103,11 @@ w = reemplazar(w, """      if (ev.data && ev.data.misFinanzas === 'listo') listo
       if (ev.data.misFinanzas === 'listo') listo();
       if (ev.data.misFinanzas === 'cargando' && ev.data.texto) msj.textContent = String(ev.data.texto).slice(0, 80);""")
 w = reemplazar(w, 'respaldo = setTimeout(listo, 6000);', 'respaldo = setTimeout(listo, 15000);')
+w = reemplazar(w, '    abrir();\n  </script>',
+               "    abrir();\n"
+               "    // Copia de la app para abrir sin conexión.\n"
+               "    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});\n"
+               "  </script>")
 w = reemplazar(w, '<meta name="description" content="Gastos, ingresos, deudas, inversiones y agenda, en pesos y en dólares.">',
                '<meta name="description" content="Gastos, ingresos, deudas, inversiones y agenda, en pesos y en dólares. Tus datos quedan en tu Google Drive.">')
 (SITIO / 'index.html').write_text(w)
@@ -106,7 +115,10 @@ w = reemplazar(w, '<meta name="description" content="Gastos, ingresos, deudas, i
 manifest = json.loads((PWA / 'manifest.webmanifest').read_text())
 manifest['description'] = 'Gastos, ingresos, deudas, inversiones y agenda, en pesos y en dólares. Tus datos quedan en tu Google Drive.'
 manifest['id'] = './'
+manifest['categories'] = ['finance', 'productivity']
 (SITIO / 'manifest.webmanifest').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
 for f in ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.png']:
     shutil.copy(PWA / f, SITIO / f)
+for f in ['privacidad.html', 'terminos.html', 'sw.js']:
+    shutil.copy(AQUI / 'fuente' / f, SITIO / f)
 print('ok', SITIO, 'client_id', 'sí' if client_id else 'FALTA')

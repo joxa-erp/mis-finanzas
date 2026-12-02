@@ -708,6 +708,15 @@
     b.style.alignItems = 'center';
     b.style.justifyContent = 'center';
     b.style.gap = '10px';
+    if (!document.getElementById('nube-legal')) {
+      const l = document.createElement('p');
+      l.id = 'nube-legal';
+      l.className = 'nota';
+      l.style.marginTop = '14px';
+      l.innerHTML = 'Al entrar aceptás los <a href="terminos.html" target="_top">términos</a> y la ' +
+        '<a href="privacidad.html" target="_top">política de privacidad</a>.';
+      b.insertAdjacentElement('afterend', l);
+    }
   }
 
   function entrar() {
