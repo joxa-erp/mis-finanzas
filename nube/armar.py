@@ -52,7 +52,7 @@ s = reemplazar(s, """function salir(crear, mensaje) {
 s = reemplazar(s, '<h2 id="t-cfg-clave">Clave y planilla</h2>', '<h2 id="t-cfg-clave">Cuenta y planilla</h2>')
 s = reemplazar(s, '<li><button class="item" type="button" id="cfg-clave">',
                '<li><div class="item"><span class="t" id="cfg-cuenta">Cuenta de Google</span>'
-               '<span class="m">Tus datos están en una planilla de tu Google Drive. Nadie más los ve.</span></div></li>\n'
+               '<span class="m">Tus datos están en una planilla de tu Google Drive. Nadie más los ve.</span><span class="der"></span></div></li>\n'
                '          <li hidden><button class="item" type="button" id="cfg-clave">')
 s = reemplazar(s, '<span class="t">Salir en este celular</span><span class="m">La próxima vez te pide la clave.</span>',
                '<span class="t">Salir de tu cuenta en este celular</span><span class="m">La próxima vez te pide entrar con Google.</span>')
