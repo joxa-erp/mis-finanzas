@@ -20,17 +20,19 @@
   <style>
     :root {
       /* En el iPhone instalado, la app baja debajo de la hora y 18 px más: esa franja el sistema la difumina.
-         Abajo deja libre la barrita de inicio. En el navegador las dos quedan en 0. */
+         En el navegador queda en 0. */
       --arriba: calc(env(safe-area-inset-top, 0px) + min(18px, env(safe-area-inset-top, 0px)));
-      --abajo: env(safe-area-inset-bottom, 0px);
+      /* Lo que el iPhone instalado deja sin cubrir abajo de todo (lo mide el script de abajo). */
+      --extra: 0px;
     }
-    html, body { margin: 0; height: 100%; background: #6B4630; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
+    /* Crema, como el menú de abajo: si algo queda sin cubrir, no se ve una franja marrón. */
+    html, body { margin: 0; height: 100%; background: #FFFDF9; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
     body { font: 500 15px/1.4 Poppins, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #FBF4EA; }
     #tope { position: fixed; top: 0; left: 0; right: 0; height: var(--arriba); background: #6B4630; z-index: 3; }
-    #piso { position: fixed; bottom: 0; left: 0; right: 0; height: var(--abajo); background: #FFFDF9; z-index: 3; }
-    #app { position: fixed; top: var(--arriba); left: 0; width: 100%; border: 0; background: #FFFDF9;
-      height: calc(100vh - var(--arriba) - var(--abajo)); height: calc(100dvh - var(--arriba) - var(--abajo)); }
-    #carga { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center;
+    #sonda { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; visibility: hidden; pointer-events: none; }
+    /* La app llega hasta el borde de abajo: su menú ya deja el lugar de la barrita de inicio. */
+    #app { position: fixed; top: var(--arriba); left: 0; width: 100%; height: calc(100% - var(--arriba) + var(--extra)); border: 0; background: #FFFDF9; }
+    #carga { position: fixed; top: 0; left: 0; right: 0; bottom: calc(-1 * var(--extra)); z-index: 4; display: grid; place-items: center;
       background: linear-gradient(165deg, #7A5238 0%, #4E3121 100%); transition: opacity .3s; }
     #carga.listo { opacity: 0; pointer-events: none; }
     .centro { text-align: center; padding: 24px; width: min(320px, 90vw); }
@@ -95,8 +97,31 @@
     </div>
   </div>
   <iframe id="app" title="Mis finanzas" allow="clipboard-write"></iframe>
-  <div id="piso"></div>
+  <div id="sonda"></div>
   <script>
+    // En el iPhone instalado, lo que va pegado abajo a veces queda unos puntos por encima del borde
+    // real de la pantalla. Se mide cuánto falta y la app se estira hasta abajo de todo.
+    (function () {
+      var sonda = document.getElementById('sonda');
+      function medir() {
+        var extra = 0;
+        var iphone = /iPhone|iPod/.test(navigator.userAgent);
+        var instalada = navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        if (iphone && instalada && window.screen) {
+          var vertical = window.innerHeight >= window.innerWidth;
+          var pantalla = vertical ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+          var falta = Math.round(pantalla - sonda.getBoundingClientRect().bottom);
+          if (falta > 0 && falta < 140) extra = falta;
+        }
+        document.documentElement.style.setProperty('--extra', extra + 'px');
+      }
+      medir();
+      window.addEventListener('resize', medir);
+      window.addEventListener('orientationchange', function () { setTimeout(medir, 300); });
+      window.addEventListener('pageshow', medir);
+    })();
+
     // Link de la aplicación web de Apps Script (Implementar > Administrar implementaciones).
     var APP_URL = 'https://script.google.com/macros/s/AKfycbxy10z7L0GDP7YXq3SUeQI178uLO9lmIg05zvZgl2hIpfnP9ROI9I8D99lFx0xOgxCy/exec';
 
