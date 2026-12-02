@@ -2480,7 +2480,7 @@ quitarEvento_ = function (id) {
           <h2 id="t-deudas-res">Deudas</h2>
           <button class="btn chico txt" type="button" id="ver-deudas">Ver todas</button>
         </div>
-        <p class="nota">Van aparte: no se restan del patrimonio.</p>
+        <p class="nota">Son tu pasivo: se restan del patrimonio. Lo que te deben, suma.</p>
         <ul class="lista" id="lista-deudas-res"></ul>
       </section>
     </div>
@@ -2821,7 +2821,8 @@ function calcular() {
   C = {
     saldos: saldos, disp: disp, invs: invs, inv: inv,
     deudas: deudas, debo: debo, meDeben: meDeben,
-    patrimonio: { ARS: disp.ARS + inv.ARS, USD: disp.USD + inv.USD },
+    // Patrimonio neto: lo que tenés (cuentas, inversiones y lo que te deben) menos lo que debés.
+    patrimonio: { ARS: disp.ARS + inv.ARS + meDeben.ARS - debo.ARS, USD: disp.USD + inv.USD + meDeben.USD - debo.USD },
     usoCuenta: usoCuenta, usoCat: usoCat,
     hayUsd: D.cuentas.some((c) => c.moneda === 'USD') || D.inversiones.some((i) => i.moneda === 'USD') || D.deudas.some((d) => d.moneda === 'USD')
   };
@@ -2863,12 +2864,12 @@ function render() {
 function renderMarcador() {
   const m = datosMes(mesHoy()).ARS;
   $('#m-saldo').textContent = plata(C.disp.ARS);
-  $('#m-patrimonio').textContent = 'Patrimonio ' + plata(C.patrimonio.ARS);
+  $('#m-patrimonio').textContent = 'Patrimonio neto ' + plata(C.patrimonio.ARS);
   $('#m-ing-etq').textContent = 'Ingresos ' + mesCorto(mesHoy());
   $('#m-gas-etq').textContent = 'Gastos ' + mesCorto(mesHoy());
   $('#m-ing').textContent = plata(m.ing);
   $('#m-gas').textContent = plata(m.gas);
-  $('#m-usd').textContent = plata(C.patrimonio.USD, false, 'USD');
+  $('#m-usd').textContent = plata(C.disp.USD + C.inv.USD, false, 'USD');
 }
 
 function itemHtml(attrs, titulo, meta, derecha, extra) {
@@ -2926,7 +2927,7 @@ function renderResumen() {
   }
   $('#lista-inversiones').innerHTML = hi;
 
-  // Deudas, aparte del patrimonio
+  // Deudas y patrimonio neto
   let hd = '';
   if (D.deudas.length === 0) {
     hd = '<li class="vacio">No tenés deudas cargadas.</li>';
@@ -2944,6 +2945,11 @@ function renderResumen() {
       if (C.meDeben[mon] > 0) hd += filaDeuda('Me deben', mon);
     });
   }
+  ['ARS', 'USD'].forEach((mon) => {
+    if (mon === 'USD' && !C.hayUsd) return;
+    const v = C.patrimonio[mon];
+    hd += totalHtml('Patrimonio neto' + (C.hayUsd ? ' en ' + NOMBRE_MON[mon] : ''), plata(v, false, mon), v < -0.004 ? 'pierde' : '');
+  });
   $('#lista-deudas-res').innerHTML = hd;
 
   // Mes
