@@ -14,6 +14,16 @@ Los datos viven en una planilla de Google Sheets. La app es un proyecto de Apps 
 - **Agenda:** tareas y notas del día (pagos, estudio, lo que sea), con fecha, hora y aviso.
 - **Avisos:** los vencimientos de deudas y tareas se agendan en un calendario "Mis finanzas" de Google Calendar, con notificación y mail (1 hora, 1 día, 1 semana antes, etc.).
 
+## Versión con cuenta de Google (prueba)
+
+**Abrir:** https://joxa-erp.github.io/mis-finanzas/app/
+
+Cada persona entra con su cuenta de Google y la app le crea una planilla "Mis finanzas" en su propio Drive. No hay servidor ni clave: los datos van directo del navegador a la planilla de cada uno.
+
+- Permisos: el mail y `drive.file` (solo los archivos que crea la app). Para los avisos, aparte y solo si los activa, `calendar.app.created` (solo el calendario que crea la app).
+- `app/app.html` es la misma interfaz y el mismo `Code.gs`, corriendo en el navegador sobre una copia en memoria de la planilla. Después de cada cambio se escriben en Google solo las filas que cambiaron.
+- `nube/` tiene las fuentes (`nube.js`, `nube_gs.js`), el armado y una prueba completa contra un Google de mentira.
+
 ## Archivos
 
 | Archivo | Qué es |
