@@ -49,7 +49,7 @@ def app(pg):
     pg.wait_for_selector('#app')
     for _ in range(100):
         for fr in pg.frames:
-            if fr.url.endswith('/app.html'):
+            if fr.url.split('?')[0].endswith('/app.html'):
                 try:
                     fr.wait_for_load_state('domcontentloaded')
                     return fr

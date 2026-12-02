@@ -81,6 +81,8 @@ assert '<?' not in s
 
 SITIO.mkdir(exist_ok=True)
 (SITIO / 'app.html').write_text(s)
+import hashlib
+version = hashlib.sha256(s.encode()).hexdigest()[:10]   # así el navegador no usa un app.html viejo guardado
 
 # ─────────────── index.html (envoltorio) ───────────────
 w = (PWA / 'index.html').read_text()
@@ -91,7 +93,7 @@ w = reemplazar(w, "    // Link de la aplicación web de Apps Script (Implementar
                "      try { localStorage.setItem('mf.respuesta', location.hash.slice(1)); } catch (e) { /* sin almacenamiento */ }\n"
                "      history.replaceState(null, '', location.pathname + location.search);\n"
                "    }\n"
-               "    var APP_URL = 'app.html';")
+               "    var APP_URL = 'app.html?v=" + version + "';")
 w = reemplazar(w, """      if (ev.data && ev.data.misFinanzas === 'listo') listo();""",
                """      if (ev.origin !== location.origin || !ev.data) return;
       if (ev.data.misFinanzas === 'listo') listo();
